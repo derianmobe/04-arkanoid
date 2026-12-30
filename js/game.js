@@ -113,6 +113,8 @@ function collideBlocks() {
 
   block.alive = false;
   state.score += block.points;
+  const { x, y, w, h, color } = block;
+  state.explosions.push({ x, y, w, h, color, elapsed: 0 });
 }
 
 function updateBall(dt) {
@@ -141,8 +143,16 @@ function updateBall(dt) {
   if (ball.y > canvas.height) state.screen = 'serve';
 }
 
+// elapsed and EXPLOSION_DURATION are in milliseconds.
+function updateExplosions(dt) {
+  for (const explosion of state.explosions) explosion.elapsed += dt * 1000;
+  state.explosions = state.explosions.filter((e) => e.elapsed < EXPLOSION_DURATION);
+}
+
 function update(dt) {
   updatePaddle(dt);
+  // Before the ball moves, so a new explosion is drawn on its first frame.
+  updateExplosions(dt);
 
   if (state.screen === 'serve') {
     attachBall();
