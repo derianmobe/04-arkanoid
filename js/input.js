@@ -4,6 +4,7 @@ const input = {
   left: false,
   right: false,
   mouseX: null, // logical canvas x of the latest mouse move, null once consumed
+  action: false, // Space or left click, false once consumed
 };
 
 const MOVE_KEYS = {
@@ -24,6 +25,11 @@ function initInput(canvas) {
   }
 
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) input.action = true;
+      return;
+    }
     if (!MOVE_KEYS[e.code]) return;
     // Leave browser shortcuts such as Cmd+Left alone.
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -41,6 +47,10 @@ function initInput(canvas) {
   window.addEventListener('blur', () => {
     held.clear();
     updateDirections();
+  });
+
+  window.addEventListener('mousedown', (e) => {
+    if (e.button === 0) input.action = true;
   });
 
   // Listens on the window so the paddle reaches the edges even if the mouse

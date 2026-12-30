@@ -34,7 +34,7 @@ function createBlocks() {
 }
 
 const state = {
-  screen: 'start', // 'start' | 'serve' | 'playing' | 'paused' | 'won' | 'lost'
+  screen: 'serve', // 'start' | 'serve' | 'playing' | 'paused' | 'won' | 'lost'
   pausedFrom: null, // 'serve' | 'playing'
   score: 0,
   highScore: 0,
@@ -47,6 +47,8 @@ const state = {
 
 const PADDLE_SPEED = 600; // px/s with the keyboard
 const MAX_DT = 1 / 30; // s, so a background tab does not cause a huge jump
+const BALL_SPEED = 420; // px/s
+const MAX_BOUNCE_ANGLE = Math.PI / 3; // 60 degrees from vertical
 
 function updatePaddle(dt) {
   const { paddle } = state;
@@ -62,13 +64,78 @@ function updatePaddle(dt) {
   paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, paddle.x));
 }
 
+// Rests the ball on top of the paddle, centered.
+function attachBall() {
+  const { ball, paddle } = state;
+  ball.x = paddle.x + (paddle.w - ball.w) / 2;
+  ball.y = paddle.y - ball.h;
+  ball.vx = 0;
+  ball.vy = 0;
+}
+
+// Sends the ball up. The angle depends on where it touches the paddle: the
+// center goes straight up, each end goes 60 degrees to its side.
+function bounceOffPaddle() {
+  const { ball, paddle } = state;
+  const fromCenter = ball.x + ball.w / 2 - (paddle.x + paddle.w / 2);
+  const offset = Math.max(-1, Math.min(1, fromCenter / (paddle.w / 2)));
+  const angle = offset * MAX_BOUNCE_ANGLE;
+
+  ball.y = paddle.y - ball.h;
+  ball.vx = BALL_SPEED * Math.sin(angle);
+  ball.vy = -BALL_SPEED * Math.cos(angle);
+}
+
+function overlaps(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function updateBall(dt) {
+  const { ball, paddle } = state;
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+
+  // Side walls and ceiling.
+  if (ball.x < 0) {
+    ball.x = 0;
+    ball.vx = Math.abs(ball.vx);
+  } else if (ball.x + ball.w > canvas.width) {
+    ball.x = canvas.width - ball.w;
+    ball.vx = -Math.abs(ball.vx);
+  }
+  if (ball.y < 0) {
+    ball.y = 0;
+    ball.vy = Math.abs(ball.vy);
+  }
+
+  // Only while falling, so one touch cannot bounce twice.
+  if (ball.vy > 0 && overlaps(ball, paddle)) bounceOffPaddle();
+
+  if (ball.y > canvas.height) state.screen = 'serve';
+}
+
+function update(dt) {
+  updatePaddle(dt);
+
+  if (state.screen === 'serve') {
+    attachBall();
+    if (input.action) {
+      bounceOffPaddle();
+      state.screen = 'playing';
+    }
+  } else if (state.screen === 'playing') {
+    updateBall(dt);
+  }
+  input.action = false;
+}
+
 let lastTime = null;
 
 function frame(time) {
   const dt = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, MAX_DT);
   lastTime = time;
 
-  updatePaddle(dt);
+  update(dt);
   draw(ctx, state);
   requestAnimationFrame(frame);
 }
