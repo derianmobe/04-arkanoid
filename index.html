@@ -8,10 +8,18 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <canvas id="game" width="800" height="600"></canvas>
+  <div class="stage">
+    <canvas id="game" width="800" height="600"></canvas>
+    <button id="mute" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+        <path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
+        <path class="cross" d="M16 9l6 6M22 9l-6 6"/>
+      </svg>
+    </button>
+  </div>
   <p class="credit">Spritesheet by Petraheim</p>
 
-  <script src="assets/spritesheet.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/input.js"></script>
   <script src="js/draw.js"></script>

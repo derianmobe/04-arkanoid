@@ -62,6 +62,6 @@ function initInput(canvas) {
   // leaves the canvas.
   window.addEventListener('mousemove', (e) => {
     const rect = canvas.getBoundingClientRect();
-    input.mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+    input.mouseX = (e.clientX - rect.left) * (WIDTH / rect.width);
   });
 }

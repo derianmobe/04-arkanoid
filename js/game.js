@@ -1,5 +1,10 @@
 // Game state, main loop and rules.
 
+// Logical size. All game coordinates use it, whatever the screen resolution.
+const WIDTH = 800;
+const HEIGHT = 600;
+const EXPLOSION_DURATION = 350; // ms
+
 const BLOCK_W = 64;
 const BLOCK_H = 32;
 const FIRST_ROW_Y = 60;
@@ -23,7 +28,7 @@ const ctx = canvas.getContext('2d');
 
 function createBlocks() {
   return LEVEL_ROWS.flatMap(({ count, color, points, hits = 1 }, row) => {
-    const left = (canvas.width - count * BLOCK_W) / 2;
+    const left = (WIDTH - count * BLOCK_W) / 2;
     return Array.from({ length: count }, (_, i) => ({
       x: left + i * BLOCK_W,
       y: FIRST_ROW_Y + row * BLOCK_H,
@@ -83,7 +88,7 @@ function updatePaddle(dt) {
   const direction = Number(input.right) - Number(input.left);
   paddle.x += direction * PADDLE_SPEED * dt;
 
-  paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, paddle.x));
+  paddle.x = Math.max(0, Math.min(WIDTH - paddle.w, paddle.x));
 }
 
 // Rests the ball on top of the paddle, centered.
@@ -163,9 +168,9 @@ function updateBall(dt) {
     bounced = true;
     ball.x = 0;
     ball.vx = Math.abs(ball.vx);
-  } else if (ball.x + ball.w > canvas.width) {
+  } else if (ball.x + ball.w > WIDTH) {
     bounced = true;
-    ball.x = canvas.width - ball.w;
+    ball.x = WIDTH - ball.w;
     ball.vx = -Math.abs(ball.vx);
   }
   if (ball.y < 0) {
@@ -183,7 +188,7 @@ function updateBall(dt) {
   }
   if (bounced) playSound('bounce');
 
-  if (ball.y > canvas.height) loseBall();
+  if (ball.y > HEIGHT) loseBall();
 }
 
 function loseBall() {
@@ -250,6 +255,17 @@ function update(dt) {
   input.action = false;
 }
 
+// Matches the canvas pixels to the screen pixels it covers, so nothing is
+// stretched. Checked every frame: window size and screen density can change.
+function resizeCanvas() {
+  // Above 2 the extra pixels are hard to see and slow to fill.
+  const density = Math.min(window.devicePixelRatio, 2);
+  const width = Math.round(canvas.clientWidth * density);
+  if (width === 0 || width === canvas.width) return;
+  canvas.width = width;
+  canvas.height = Math.round((width * HEIGHT) / WIDTH);
+}
+
 let lastTime = null;
 
 function frame(time) {
@@ -257,11 +273,10 @@ function frame(time) {
   lastTime = time;
 
   update(dt);
+  resizeCanvas();
   draw(ctx, state);
   requestAnimationFrame(frame);
 }
 
-loadSpritesheet(() => {
-  initInput(canvas);
-  requestAnimationFrame(frame);
-});
+initInput(canvas);
+requestAnimationFrame(frame);
