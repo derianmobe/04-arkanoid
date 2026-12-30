@@ -6,7 +6,7 @@ const FIRST_ROW_Y = 60;
 
 // Top to bottom. Each row is centered horizontally.
 const LEVEL_ROWS = [
-  { count: 11, color: 'gray', points: 70 },
+  { count: 11, color: 'gray', points: 70, hits: 2 },
   { count: 9, color: 'red', points: 60 },
   { count: 9, color: 'magenta', points: 50 },
   { count: 7, color: 'hotpink', points: 40 },
@@ -22,7 +22,7 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
 function createBlocks() {
-  return LEVEL_ROWS.flatMap(({ count, color, points }, row) => {
+  return LEVEL_ROWS.flatMap(({ count, color, points, hits = 1 }, row) => {
     const left = (canvas.width - count * BLOCK_W) / 2;
     return Array.from({ length: count }, (_, i) => ({
       x: left + i * BLOCK_W,
@@ -31,6 +31,7 @@ function createBlocks() {
       h: BLOCK_H,
       color,
       points,
+      hits, // left before it breaks
       alive: true,
     }));
   });
@@ -111,7 +112,7 @@ function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
-// Breaks at most one block per frame. The ball bounces on the axis where it
+// Hits at most one block per frame. The ball bounces on the axis where it
 // overlaps the block least, which is the side it came in through.
 function collideBlocks() {
   const { ball } = state;
@@ -130,6 +131,12 @@ function collideBlocks() {
     const side = ball.y + ball.h / 2 < block.y + block.h / 2 ? -1 : 1;
     ball.y += side * overlapY;
     ball.vy = side * Math.abs(ball.vy);
+  }
+
+  block.hits -= 1;
+  if (block.hits > 0) {
+    playSound('bounce');
+    return;
   }
 
   block.alive = false;
