@@ -90,6 +90,31 @@ function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+// Breaks at most one block per frame. The ball bounces on the axis where it
+// overlaps the block least, which is the side it came in through.
+function collideBlocks() {
+  const { ball } = state;
+  const block = state.blocks.find((b) => b.alive && overlaps(ball, b));
+  if (!block) return;
+
+  const overlapX = Math.min(ball.x + ball.w, block.x + block.w) - Math.max(ball.x, block.x);
+  const overlapY = Math.min(ball.y + ball.h, block.y + block.h) - Math.max(ball.y, block.y);
+
+  // Also move the ball out of the block, away from its center.
+  if (overlapX < overlapY) {
+    const side = ball.x + ball.w / 2 < block.x + block.w / 2 ? -1 : 1;
+    ball.x += side * overlapX;
+    ball.vx = side * Math.abs(ball.vx);
+  } else {
+    const side = ball.y + ball.h / 2 < block.y + block.h / 2 ? -1 : 1;
+    ball.y += side * overlapY;
+    ball.vy = side * Math.abs(ball.vy);
+  }
+
+  block.alive = false;
+  state.score += block.points;
+}
+
 function updateBall(dt) {
   const { ball, paddle } = state;
   ball.x += ball.vx * dt;
@@ -107,6 +132,8 @@ function updateBall(dt) {
     ball.y = 0;
     ball.vy = Math.abs(ball.vy);
   }
+
+  collideBlocks();
 
   // Only while falling, so one touch cannot bounce twice.
   if (ball.vy > 0 && overlaps(ball, paddle)) bounceOffPaddle();
