@@ -13,6 +13,7 @@ function drawText(ctx, text, x, y, size, align = 'center') {
 
 function drawHud(ctx, state) {
   drawText(ctx, `SCORE ${state.score}`, 16, 30, 20, 'left');
+  drawText(ctx, `BEST ${state.highScore}`, ctx.canvas.width / 2, 30, 20);
   drawText(ctx, `LIVES ${state.lives}`, ctx.canvas.width - 16, 30, 20, 'right');
 }
 
@@ -22,12 +23,13 @@ function drawShade(ctx) {
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 }
 
-function drawStartScreen(ctx) {
+function drawStartScreen(ctx, state) {
   const { width, height } = ctx.canvas;
   drawShade(ctx);
   drawText(ctx, 'Brickfall', width / 2, height / 2 - 40, 72);
   drawText(ctx, 'Press Space or click to start', width / 2, height / 2 + 40, 20);
   drawText(ctx, 'Move: arrows, A/D or mouse. Pause: P or Esc.', width / 2, height / 2 + 80, 16);
+  drawText(ctx, `High score: ${state.highScore}`, width / 2, height / 2 + 130, 24);
 }
 
 function drawPauseScreen(ctx) {
@@ -68,7 +70,7 @@ function draw(ctx, state) {
   if (!ended) drawSprite(ctx, 'ball', ball.x, ball.y, ball.w, ball.h);
 
   if (state.screen === 'start') {
-    drawStartScreen(ctx);
+    drawStartScreen(ctx, state);
     return;
   }
   drawHud(ctx, state);

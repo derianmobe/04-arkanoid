@@ -16,6 +16,7 @@ const LEVEL_ROWS = [
 ];
 
 const START_LIVES = 3;
+const HIGH_SCORE_KEY = 'brickfall:highscore:v1';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -35,11 +36,29 @@ function createBlocks() {
   });
 }
 
+// Storage can be missing or blocked. The record then lasts until the page closes.
+function loadHighScore() {
+  try {
+    const value = Number(localStorage.getItem(HIGH_SCORE_KEY));
+    return Number.isInteger(value) && value > 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveHighScore(value) {
+  try {
+    localStorage.setItem(HIGH_SCORE_KEY, String(value));
+  } catch {
+    // Kept in state.highScore only.
+  }
+}
+
 const state = {
   screen: 'start', // 'start' | 'serve' | 'playing' | 'paused' | 'won' | 'lost'
   pausedFrom: null, // 'serve' | 'playing'
   score: 0,
-  highScore: 0,
+  highScore: loadHighScore(),
   lives: START_LIVES,
   paddle: { x: 319, y: 560, w: 162, h: 14 },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
@@ -116,6 +135,11 @@ function collideBlocks() {
   block.alive = false;
   playSound('break');
   state.score += block.points;
+  // Saved right away, so closing the page mid-game keeps the record.
+  if (state.score > state.highScore) {
+    state.highScore = state.score;
+    saveHighScore(state.highScore);
+  }
   const { x, y, w, h, color } = block;
   state.explosions.push({ x, y, w, h, color, elapsed: 0 });
   if (state.blocks.every((b) => !b.alive)) state.screen = 'won';
