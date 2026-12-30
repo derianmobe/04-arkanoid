@@ -1,4 +1,4 @@
-// Game state and startup.
+// Game state, main loop and rules.
 
 const BLOCK_W = 64;
 const BLOCK_H = 32;
@@ -45,4 +45,35 @@ const state = {
   explosions: [], // { x, y, w, h, color, elapsed }
 };
 
-loadSpritesheet(() => draw(ctx, state));
+const PADDLE_SPEED = 600; // px/s with the keyboard
+const MAX_DT = 1 / 30; // s, so a background tab does not cause a huge jump
+
+function updatePaddle(dt) {
+  const { paddle } = state;
+
+  // The mouse places the paddle; the keys then move it from there.
+  if (input.mouseX !== null) {
+    paddle.x = input.mouseX - paddle.w / 2;
+    input.mouseX = null;
+  }
+  const direction = Number(input.right) - Number(input.left);
+  paddle.x += direction * PADDLE_SPEED * dt;
+
+  paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, paddle.x));
+}
+
+let lastTime = null;
+
+function frame(time) {
+  const dt = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, MAX_DT);
+  lastTime = time;
+
+  updatePaddle(dt);
+  draw(ctx, state);
+  requestAnimationFrame(frame);
+}
+
+loadSpritesheet(() => {
+  initInput(canvas);
+  requestAnimationFrame(frame);
+});
