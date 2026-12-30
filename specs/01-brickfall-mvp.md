@@ -1,6 +1,6 @@
 # SPEC 01 — MVP jugable de Brickfall
 
-> **Estado:** Borrador
+> **Estado:** Aprovado
 > **Depende de:** ninguno
 > **Fecha:** 2026-12-30
 > **Objetivo:** Crear un juego original de romper bloques, Brickfall, con un nivel jugable de principio a fin en el navegador.
@@ -44,8 +44,12 @@ const state = {
   lives: 3,
   paddle: { x: 319, y: 560, w: 162, h: 14 },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
-  blocks: [ /* { x, y, w: 64, h: 32, color, points, alive } */ ],
-  explosions: [ /* { x, y, w, h, color, elapsed } */ ],
+  blocks: [
+    /* { x, y, w: 64, h: 32, color, points, alive } */
+  ],
+  explosions: [
+    /* { x, y, w, h, color, elapsed } */
+  ],
 };
 ```
 
@@ -128,12 +132,12 @@ Los scripts son clásicos, sin `import` ni `export`. Se cargan en este orden: `a
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| ------ | ---------- |
+| Riesgo                                                  | Mitigación                                                                 |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- |
 | El navegador bloquea el audio antes de una interacción. | La partida empieza con clic o Espacio. Los errores de `play()` se ignoran. |
-| La pelota atraviesa bloques tras cambiar de pestaña. | El tiempo entre fotogramas se limita a 1/30 s. |
-| `localStorage` no está disponible. | Lectura y escritura con `try/catch`; el récord queda en memoria. |
-| El spritesheet no carga. | El juego no arranca y el error aparece en la consola. |
+| La pelota atraviesa bloques tras cambiar de pestaña.    | El tiempo entre fotogramas se limita a 1/30 s.                             |
+| `localStorage` no está disponible.                      | Lectura y escritura con `try/catch`; el récord queda en memoria.           |
+| El spritesheet no carga.                                | El juego no arranca y el error aparece en la consola.                      |
 
 ## Lo que **no** entra en este spec
 

@@ -1,0 +1,33 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #0b0b12;
+  color: #9a9aad;
+  font-family: system-ui, sans-serif;
+}
+
+/* Largest 4:3 box that fits the window, leaving room for the credit line. */
+canvas {
+  --credit-height: 32px;
+  width: min(100vw, (100vh - var(--credit-height)) * 4 / 3);
+  width: min(100vw, (100dvh - var(--credit-height)) * 4 / 3);
+  aspect-ratio: 4 / 3;
+  background: #000;
+}
+
+.credit {
+  height: 32px;
+  line-height: 32px;
+  font-size: 14px;
+}
