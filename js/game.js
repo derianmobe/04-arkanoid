@@ -114,6 +114,7 @@ function collideBlocks() {
   }
 
   block.alive = false;
+  playSound('break');
   state.score += block.points;
   const { x, y, w, h, color } = block;
   state.explosions.push({ x, y, w, h, color, elapsed: 0 });
@@ -126,14 +127,18 @@ function updateBall(dt) {
   ball.y += ball.vy * dt;
 
   // Side walls and ceiling.
+  let bounced = false;
   if (ball.x < 0) {
+    bounced = true;
     ball.x = 0;
     ball.vx = Math.abs(ball.vx);
   } else if (ball.x + ball.w > canvas.width) {
+    bounced = true;
     ball.x = canvas.width - ball.w;
     ball.vx = -Math.abs(ball.vx);
   }
   if (ball.y < 0) {
+    bounced = true;
     ball.y = 0;
     ball.vy = Math.abs(ball.vy);
   }
@@ -141,7 +146,11 @@ function updateBall(dt) {
   collideBlocks();
 
   // Only while falling, so one touch cannot bounce twice.
-  if (ball.vy > 0 && overlaps(ball, paddle)) bounceOffPaddle();
+  if (ball.vy > 0 && overlaps(ball, paddle)) {
+    bounceOffPaddle();
+    bounced = true;
+  }
+  if (bounced) playSound('bounce');
 
   if (ball.y > canvas.height) loseBall();
 }
