@@ -15,6 +15,8 @@ const LEVEL_ROWS = [
   { count: 1, color: 'cyan', points: 10 },
 ];
 
+const START_LIVES = 3;
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
@@ -38,7 +40,7 @@ const state = {
   pausedFrom: null, // 'serve' | 'playing'
   score: 0,
   highScore: 0,
-  lives: 3,
+  lives: START_LIVES,
   paddle: { x: 319, y: 560, w: 162, h: 14 },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
   blocks: createBlocks(),
@@ -115,6 +117,7 @@ function collideBlocks() {
   state.score += block.points;
   const { x, y, w, h, color } = block;
   state.explosions.push({ x, y, w, h, color, elapsed: 0 });
+  if (state.blocks.every((b) => !b.alive)) state.screen = 'won';
 }
 
 function updateBall(dt) {
@@ -140,7 +143,21 @@ function updateBall(dt) {
   // Only while falling, so one touch cannot bounce twice.
   if (ball.vy > 0 && overlaps(ball, paddle)) bounceOffPaddle();
 
-  if (ball.y > canvas.height) state.screen = 'serve';
+  if (ball.y > canvas.height) loseBall();
+}
+
+function loseBall() {
+  state.lives -= 1;
+  state.screen = state.lives > 0 ? 'serve' : 'lost';
+}
+
+function newGame() {
+  state.score = 0;
+  state.lives = START_LIVES;
+  state.blocks = createBlocks();
+  state.explosions = [];
+  state.screen = 'serve';
+  attachBall();
 }
 
 // elapsed and EXPLOSION_DURATION are in milliseconds.
@@ -150,7 +167,7 @@ function updateExplosions(dt) {
 }
 
 function update(dt) {
-  updatePaddle(dt);
+  if (state.screen === 'serve' || state.screen === 'playing') updatePaddle(dt);
   // Before the ball moves, so a new explosion is drawn on its first frame.
   updateExplosions(dt);
 
@@ -162,6 +179,8 @@ function update(dt) {
     }
   } else if (state.screen === 'playing') {
     updateBall(dt);
+  } else if ((state.screen === 'won' || state.screen === 'lost') && input.action) {
+    newGame();
   }
   input.action = false;
 }

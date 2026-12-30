@@ -1,5 +1,30 @@
 // Rendering. Reads the game state and never changes it.
 
+const FONT = 'system-ui, sans-serif';
+const END_TITLES = { won: 'YOU WIN', lost: 'GAME OVER' };
+
+function drawText(ctx, text, x, y, size, align = 'center') {
+  ctx.font = `bold ${size}px ${FONT}`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  ctx.fillText(text, x, y);
+}
+
+function drawHud(ctx, state) {
+  drawText(ctx, `SCORE ${state.score}`, 16, 30, 20, 'left');
+  drawText(ctx, `LIVES ${state.lives}`, ctx.canvas.width - 16, 30, 20, 'right');
+}
+
+function drawEndScreen(ctx, state) {
+  const { width, height } = ctx.canvas;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+  ctx.fillRect(0, 0, width, height);
+  drawText(ctx, END_TITLES[state.screen], width / 2, height / 2 - 50, 56);
+  drawText(ctx, `Score: ${state.score}`, width / 2, height / 2 + 10, 28);
+  drawText(ctx, 'Press Space or click to play again', width / 2, height / 2 + 60, 20);
+}
+
 function draw(ctx, state) {
   const { width, height } = ctx.canvas;
   ctx.clearRect(0, 0, width, height);
@@ -18,5 +43,10 @@ function draw(ctx, state) {
 
   const { paddle, ball } = state;
   drawSprite(ctx, 'paddle', paddle.x, paddle.y, paddle.w, paddle.h);
-  drawSprite(ctx, 'ball', ball.x, ball.y, ball.w, ball.h);
+  const ended = state.screen in END_TITLES;
+  // Hidden on the end screens so it does not show through the text.
+  if (!ended) drawSprite(ctx, 'ball', ball.x, ball.y, ball.w, ball.h);
+
+  drawHud(ctx, state);
+  if (ended) drawEndScreen(ctx, state);
 }
