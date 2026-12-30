@@ -5,6 +5,7 @@ const input = {
   right: false,
   mouseX: null, // logical canvas x of the latest mouse move, null once consumed
   action: false, // Space or left click, false once consumed
+  pause: false, // P or Esc, false once consumed
 };
 
 const MOVE_KEYS = {
@@ -30,9 +31,13 @@ function initInput(canvas) {
       if (!e.repeat) input.action = true;
       return;
     }
-    if (!MOVE_KEYS[e.code]) return;
-    // Leave browser shortcuts such as Cmd+Left alone.
+    // Leave browser shortcuts such as Cmd+Left or Cmd+P alone.
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      if (!e.repeat) input.pause = true;
+      return;
+    }
+    if (!MOVE_KEYS[e.code]) return;
     e.preventDefault();
     held.add(e.code);
     updateDirections();

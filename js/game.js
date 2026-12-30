@@ -36,7 +36,7 @@ function createBlocks() {
 }
 
 const state = {
-  screen: 'serve', // 'start' | 'serve' | 'playing' | 'paused' | 'won' | 'lost'
+  screen: 'start', // 'start' | 'serve' | 'playing' | 'paused' | 'won' | 'lost'
   pausedFrom: null, // 'serve' | 'playing'
   score: 0,
   highScore: 0,
@@ -166,12 +166,37 @@ function updateExplosions(dt) {
   state.explosions = state.explosions.filter((e) => e.elapsed < EXPLOSION_DURATION);
 }
 
+// Only a game in progress can be paused.
+function togglePause() {
+  if (state.screen === 'paused') {
+    state.screen = state.pausedFrom;
+    state.pausedFrom = null;
+  } else if (state.screen === 'serve' || state.screen === 'playing') {
+    state.pausedFrom = state.screen;
+    state.screen = 'paused';
+  }
+}
+
 function update(dt) {
+  if (input.pause) {
+    input.pause = false;
+    togglePause();
+  }
+  if (state.screen === 'paused') {
+    // Drop input made during the pause, so nothing jumps on resume.
+    input.action = false;
+    input.mouseX = null;
+    return;
+  }
+
   if (state.screen === 'serve' || state.screen === 'playing') updatePaddle(dt);
   // Before the ball moves, so a new explosion is drawn on its first frame.
   updateExplosions(dt);
 
-  if (state.screen === 'serve') {
+  if (state.screen === 'start') {
+    attachBall();
+    if (input.action) state.screen = 'serve';
+  } else if (state.screen === 'serve') {
     attachBall();
     if (input.action) {
       bounceOffPaddle();

@@ -16,10 +16,30 @@ function drawHud(ctx, state) {
   drawText(ctx, `LIVES ${state.lives}`, ctx.canvas.width - 16, 30, 20, 'right');
 }
 
+// Darkens the game behind a text screen.
+function drawShade(ctx) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+}
+
+function drawStartScreen(ctx) {
+  const { width, height } = ctx.canvas;
+  drawShade(ctx);
+  drawText(ctx, 'Brickfall', width / 2, height / 2 - 40, 72);
+  drawText(ctx, 'Press Space or click to start', width / 2, height / 2 + 40, 20);
+  drawText(ctx, 'Move: arrows, A/D or mouse. Pause: P or Esc.', width / 2, height / 2 + 80, 16);
+}
+
+function drawPauseScreen(ctx) {
+  const { width, height } = ctx.canvas;
+  drawShade(ctx);
+  drawText(ctx, 'PAUSED', width / 2, height / 2 - 20, 56);
+  drawText(ctx, 'Press P or Esc to resume', width / 2, height / 2 + 40, 20);
+}
+
 function drawEndScreen(ctx, state) {
   const { width, height } = ctx.canvas;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-  ctx.fillRect(0, 0, width, height);
+  drawShade(ctx);
   drawText(ctx, END_TITLES[state.screen], width / 2, height / 2 - 50, 56);
   drawText(ctx, `Score: ${state.score}`, width / 2, height / 2 + 10, 28);
   drawText(ctx, 'Press Space or click to play again', width / 2, height / 2 + 60, 20);
@@ -47,6 +67,11 @@ function draw(ctx, state) {
   // Hidden on the end screens so it does not show through the text.
   if (!ended) drawSprite(ctx, 'ball', ball.x, ball.y, ball.w, ball.h);
 
+  if (state.screen === 'start') {
+    drawStartScreen(ctx);
+    return;
+  }
   drawHud(ctx, state);
+  if (state.screen === 'paused') drawPauseScreen(ctx);
   if (ended) drawEndScreen(ctx, state);
 }
