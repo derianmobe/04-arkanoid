@@ -201,6 +201,7 @@ function paintBall(ctx, w, scale) {
 function drawHud(ctx, state) {
   drawText(ctx, `SCORE ${state.score}`, 16, 30, 20, { align: 'left' });
   drawText(ctx, `BEST ${state.highScore}`, WIDTH / 2, 30, 20, { color: '#ffd75e' });
+  drawText(ctx, `LEVEL ${state.level + 1}`, WIDTH - 144, 30, 20, { align: 'right' });
   // One ball per life left, lined up from the right edge.
   for (let i = 0; i < state.lives; i++) {
     drawBall(ctx, { x: WIDTH - 80 - i * 24, y: 22, w: 16 });
