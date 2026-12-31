@@ -9,16 +9,16 @@ const BLOCK_W = 64;
 const BLOCK_H = 32;
 const FIRST_ROW_Y = 60;
 
-// Top to bottom. Each row is centered horizontally.
-const LEVEL_ROWS = [
-  { count: 11, color: 'gray', points: 70, hits: 2 },
-  { count: 9, color: 'red', points: 60 },
-  { count: 9, color: 'magenta', points: 50 },
-  { count: 7, color: 'hotpink', points: 40 },
-  { count: 5, color: 'yellow', points: 30 },
-  { count: 3, color: 'green', points: 20 },
-  { count: 1, color: 'cyan', points: 10 },
-];
+// What each letter of a level map stands for.
+const BLOCK_TYPES = {
+  G: { color: 'gray', points: 70, hits: 2 },
+  R: { color: 'red', points: 60 },
+  M: { color: 'magenta', points: 50 },
+  H: { color: 'hotpink', points: 40 },
+  Y: { color: 'yellow', points: 30 },
+  V: { color: 'green', points: 20 },
+  C: { color: 'cyan', points: 10 },
+};
 
 const START_LIVES = 3;
 const HIGH_SCORE_KEY = 'brickfall:highscore:v1';
@@ -26,19 +26,24 @@ const HIGH_SCORE_KEY = 'brickfall:highscore:v1';
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-function createBlocks() {
-  return LEVEL_ROWS.flatMap(({ count, color, points, hits = 1 }, row) => {
-    const left = (WIDTH - count * BLOCK_W) / 2;
-    return Array.from({ length: count }, (_, i) => ({
-      x: left + i * BLOCK_W,
-      y: FIRST_ROW_Y + row * BLOCK_H,
-      w: BLOCK_W,
-      h: BLOCK_H,
-      color,
-      points,
-      hits, // left before it breaks
-      alive: true,
-    }));
+// The grid is centered horizontally. Gaps ('.') create no block.
+function createBlocks(level) {
+  return LEVELS[level].rows.flatMap((text, row) => {
+    const left = (WIDTH - text.length * BLOCK_W) / 2;
+    return [...text].flatMap((letter, column) => {
+      if (letter === '.') return [];
+      const { color, points, hits = 1 } = BLOCK_TYPES[letter];
+      return {
+        x: left + column * BLOCK_W,
+        y: FIRST_ROW_Y + row * BLOCK_H,
+        w: BLOCK_W,
+        h: BLOCK_H,
+        color,
+        points,
+        hits, // left before it breaks
+        alive: true,
+      };
+    });
   });
 }
 
@@ -63,12 +68,13 @@ function saveHighScore(value) {
 const state = {
   screen: 'start', // 'start' | 'serve' | 'playing' | 'paused' | 'won' | 'lost'
   pausedFrom: null, // 'serve' | 'playing'
+  level: 0, // index in LEVELS
   score: 0,
   highScore: loadHighScore(),
   lives: START_LIVES,
   paddle: { x: 319, y: 560, w: 162, h: 14 },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
-  blocks: createBlocks(),
+  blocks: createBlocks(0),
   explosions: [], // { x, y, w, h, color, elapsed }
 };
 
@@ -199,7 +205,7 @@ function loseBall() {
 function newGame() {
   state.score = 0;
   state.lives = START_LIVES;
-  state.blocks = createBlocks();
+  state.blocks = createBlocks(state.level);
   state.explosions = [];
   state.screen = 'serve';
   attachBall();
