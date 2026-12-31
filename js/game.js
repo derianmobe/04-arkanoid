@@ -80,7 +80,6 @@ const state = {
 
 const PADDLE_SPEED = 600; // px/s with the keyboard
 const MAX_DT = 1 / 30; // s, so a background tab does not cause a huge jump
-const BALL_SPEED = 420; // px/s
 const MAX_BOUNCE_ANGLE = Math.PI / 3; // 60 degrees from vertical
 
 function updatePaddle(dt) {
@@ -113,10 +112,11 @@ function bounceOffPaddle() {
   const fromCenter = ball.x + ball.w / 2 - (paddle.x + paddle.w / 2);
   const offset = Math.max(-1, Math.min(1, fromCenter / (paddle.w / 2)));
   const angle = offset * MAX_BOUNCE_ANGLE;
+  const speed = LEVELS[state.level].ballSpeed;
 
   ball.y = paddle.y - ball.h;
-  ball.vx = BALL_SPEED * Math.sin(angle);
-  ball.vy = -BALL_SPEED * Math.cos(angle);
+  ball.vx = speed * Math.sin(angle);
+  ball.vy = -speed * Math.cos(angle);
 }
 
 function overlaps(a, b) {
