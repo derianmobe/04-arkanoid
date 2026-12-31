@@ -228,6 +228,13 @@ function drawPauseScreen(ctx) {
   drawText(ctx, 'Press P or Esc to resume', WIDTH / 2, HEIGHT / 2 + 40, 20);
 }
 
+// Shown between levels. state.level already points at the next one.
+function drawLevelScreen(ctx, state) {
+  drawShade(ctx);
+  drawText(ctx, `LEVEL ${state.level + 1}`, WIDTH / 2, HEIGHT / 2 - 20, 56, { glow: '#6f86ff' });
+  drawText(ctx, 'Press Space or click to continue', WIDTH / 2, HEIGHT / 2 + 40, 20);
+}
+
 function drawEndScreen(ctx, state) {
   drawShade(ctx);
   const glow = state.screen === 'won' ? '#27c773' : '#ec3b4a';
@@ -249,8 +256,8 @@ function draw(ctx, state) {
 
   drawPaddle(ctx, state.paddle);
   const ended = state.screen in END_TITLES;
-  // Hidden on the end screens so it does not show through the text.
-  if (!ended) drawBall(ctx, state.ball);
+  // Hidden on the level and end screens so it does not show through the text.
+  if (!ended && state.screen !== 'levelclear') drawBall(ctx, state.ball);
 
   if (state.screen === 'start') {
     drawStartScreen(ctx, state);
@@ -258,5 +265,6 @@ function draw(ctx, state) {
   }
   drawHud(ctx, state);
   if (state.screen === 'paused') drawPauseScreen(ctx);
+  if (state.screen === 'levelclear') drawLevelScreen(ctx, state);
   if (ended) drawEndScreen(ctx, state);
 }

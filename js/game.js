@@ -66,7 +66,7 @@ function saveHighScore(value) {
 }
 
 const state = {
-  screen: 'start', // 'start' | 'serve' | 'playing' | 'paused' | 'won' | 'lost'
+  screen: 'start', // 'start' | 'serve' | 'playing' | 'paused' | 'levelclear' | 'won' | 'lost'
   pausedFrom: null, // 'serve' | 'playing'
   level: 0, // index in LEVELS
   score: 0,
@@ -160,7 +160,25 @@ function collideBlocks() {
   }
   const { x, y, w, h, color } = block;
   state.explosions.push({ x, y, w, h, color, elapsed: 0 });
-  if (state.blocks.every((b) => !b.alive)) state.screen = 'won';
+  if (state.blocks.every((b) => !b.alive)) clearLevel();
+}
+
+// The last level wins the game. The others lead to the next one, whose blocks
+// are built when the player continues.
+function clearLevel() {
+  if (state.level === LEVELS.length - 1) {
+    state.screen = 'won';
+    return;
+  }
+  state.level += 1;
+  state.screen = 'levelclear';
+}
+
+function startLevel() {
+  state.blocks = createBlocks(state.level);
+  state.explosions = [];
+  state.screen = 'serve';
+  attachBall();
 }
 
 function updateBall(dt) {
@@ -205,10 +223,8 @@ function loseBall() {
 function newGame() {
   state.score = 0;
   state.lives = START_LIVES;
-  state.blocks = createBlocks(state.level);
-  state.explosions = [];
-  state.screen = 'serve';
-  attachBall();
+  state.level = 0;
+  startLevel();
 }
 
 // elapsed and EXPLOSION_DURATION are in milliseconds.
@@ -255,6 +271,8 @@ function update(dt) {
     }
   } else if (state.screen === 'playing') {
     updateBall(dt);
+  } else if (state.screen === 'levelclear' && input.action) {
+    startLevel();
   } else if ((state.screen === 'won' || state.screen === 'lost') && input.action) {
     newGame();
   }
